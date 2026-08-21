@@ -8,6 +8,8 @@ app.get("/", (req, res) => {
   res.send("i am root");
 });
 
+app.use("/api/auth", require("./routes/authRoutes"));
+
 app.listen(PORT, () => {
   connectDB();
   console.log(`server running at port ${PORT}`);
