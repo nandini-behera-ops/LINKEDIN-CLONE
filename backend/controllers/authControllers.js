@@ -31,7 +31,7 @@ const signup = async (req, res) => {
       httpOnly: true,
       maxAge: 7 * 24 * 60 * 60 * 1000,
       sameSite: "strict",
-      secure: process.env.NODE_ENVIRONMENT === "production",
+      secure: process.env.NODE_ENV === "production",
     });
     return res.status(201).json(user);
   } catch (error) {
@@ -39,5 +39,26 @@ const signup = async (req, res) => {
     return res.status(500).json({ message: "signup Error" });
   }
 };
+const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email });
+    if (user && (await bcrypt.compare(password, user.password))) {
+      const token = tokenGen(user._id);
+      res.cookie("token", token, {
+        httpOnly: true,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        sameSite: "strict",
+        secure: process.env.NODE_ENV === "production",
+      });
+      return res.status(200).json(user);
+    } else {
+      return res.status(401).json({ message: "Email or Password incorrect." });
+    }
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Login Error" });
+  }
+};
 
-module.exports = { signup };
+module.exports = { signup, login };
